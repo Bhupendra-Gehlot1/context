@@ -1,375 +1,245 @@
-# Context - Stay aligned without scrolling
+# Context — Conversations that don't lose their meaning.
 
-A lightweight real-time team chat application built with React, TypeScript, and Supabase.
+**Context is a real-time team chat application designed to solve a problem beyond messaging: keeping everyone on the same page.**
 
-The goal of this project was not to build yet another chat application, but to create a simple communication tool that solves a couple of real problems teams face every day:
+Conversations move fast. People join late, important questions get buried, and catching up often means scrolling through hundreds of messages.
 
-* Joining a conversation late and struggling to catch up.
-* Important questions getting buried in chat.
+Context makes those conversations easier to follow.
 
-To address those problems, the application includes:
+It combines real-time messaging with live presence, typing indicators, conversation summaries, and open-question tracking — helping teams stay aligned without constantly scrolling.
 
-* Real-time messaging
-* Presence tracking
-* Typing indicators
-* Catch Me Up (conversation summaries)
-* Open Question tracking
-
-### Live Demo
-
-https://get-context.netlify.app/
+**[Live Demo](https://get-context.netlify.app/)
 
 ---
 
-# What I Optimized For
+## What makes Context different?
 
-Given the scope of the assignment, I intentionally optimized for:
+Most chat applications focus on delivering messages. Context focuses on making those messages useful.
 
-1. Product thinking over feature count
-2. Realtime reliability over visual complexity
-3. Maintainable architecture over rapid prototyping
-4. Solving communication problems over adding chat gimmicks
-5. Simplicity over unnecessary abstraction
-
-I believe good engineering is largely about making thoughtful tradeoffs and delivering value with limited resources.
-
-For that reason, the entire application is built using free-tier services and local business logic.
-
-No paid APIs.
-No custom backend infrastructure.
-No AI services.
-
-Everything runs using React, Supabase Free Tier, and browser-side logic.
-
----
-
-# Features
-
-### Real-Time Messaging
-
-* Send and receive messages instantly
-* Persistent chat history
-* Message timestamps
-* Auto-scroll support
-
-### Presence Tracking
-
-* View online users
-* Live online user count
-* Realtime updates when users join or leave
-
-### Typing Indicators
-
-* See when someone is typing
-* Automatically disappears after inactivity
+| Feature | What it does |
+|---|---|
+| **Real-time messaging** | Send and receive messages instantly, with persistent conversation history. |
+| **Live presence** | See who's online and when participants join or leave. |
+| **Typing indicators** | Know when someone is actively composing a message. |
+| **Catch Me Up** | Get a concise overview of recent discussions without reading every message. |
+| **Open Questions** | Automatically identify questions and keep unanswered ones visible until someone responds. |
 
 ### Catch Me Up
 
-Users joining late can quickly understand recent activity.
+Joining a conversation late shouldn't mean reading everything you missed.
 
-Instead of relying on external AI services, the application analyzes recent messages locally and generates a lightweight summary containing:
+Catch Me Up analyzes recent messages locally and generates a structured overview covering:
 
-* Active participants
-* Discussion topics
-* Recent activity
-* Open questions
+- Active participants
+- Main discussion topics
+- Recent activity
+- Unanswered questions
 
-### Open Question Tracking
+No external AI API or inference service is required. Summaries are generated using lightweight, deterministic message-analysis logic.
 
-Questions are automatically detected and tracked.
+### Open Questions
 
-Examples:
+Important questions frequently disappear into busy conversations.
 
-* Can someone review my PR?
-* Should we deploy this today?
+Context identifies question-like messages and surfaces them in a dedicated view.
 
-Questions remain visible until another participant responds.
+For example:
+- "Can someone review my PR?"
+- "Should we deploy this today?"
+- "Who is handling the API integration?"
 
-This helps prevent important discussions from being forgotten.
-
----
-
-# Technology Choices
-
-## Why React + Vite?
-
-This application is highly interactive and realtime by nature.
-
-The primary concerns are:
-
-* Realtime updates
-* Presence
-* Typing indicators
-* Local state management
-
-Because of that, I chose React with Vite instead of a framework that introduces server-side rendering complexity.
-
-For this use case:
-
-* SEO is not important
-* Content is not publicly discoverable
-* Users must actively join the application before interacting
-
-Adding SSR would increase complexity and infrastructure requirements without providing meaningful user value.
-
-React + Vite provides:
-
-* Fast startup
-* Simple deployment
-* Excellent developer experience
-* Strong TypeScript support
+Questions remain visible until another participant responds, making it easier to identify discussions that still need attention.
 
 ---
 
-## Why Supabase?
+## How it works
 
-The assignment requires realtime communication, not realtime infrastructure.
+The application uses Supabase as its persistence and realtime infrastructure.
+
+```mermaid
+flowchart TD
+    A[User opens Context] --> B[Choose display name]
+    B --> C[Join shared conversation]
+    C --> D[Send message]
+    D --> E[Supabase Database]
+    E --> F[Realtime Subscriptions]
+    F --> G[Other connected users]
+
+    E --> H[Message Analysis]
+    H --> I[Catch Me Up]
+    H --> J[Open Questions]
+
+    C --> K[Presence Channel]
+    K --> L[Online Participants]
+
+    C --> M[Typing Activity]
+    M --> N[Typing Indicators]
+```
+
+The browser handles application interactions and local message analysis, while Supabase provides persistent storage and realtime synchronization.
+
+---
+
+## Engineering decisions
+
+The goal was to keep the system straightforward without introducing infrastructure that doesn't add meaningful value.
+
+### 1. React + Vite
+
+Context is an interactive, realtime application rather than a content-driven website.
+
+React with Vite provides:
+- Fast development and build times.
+- A component-driven UI architecture.
+- Straightforward client-side state management.
+- No unnecessary server-side rendering complexity.
+
+### 2. Supabase instead of custom WebSocket infrastructure
+
+Realtime communication requires reliable synchronization, not necessarily a custom realtime server.
 
 Supabase provides:
+- PostgreSQL for persistent storage.
+- Realtime subscriptions for message updates.
+- Presence channels for participant tracking.
+- A managed infrastructure with a usable free tier.
 
-* Postgres database
-* Realtime subscriptions
-* Presence channels
-* Generous free tier
+This keeps the application lightweight while allowing the product to focus on communication rather than infrastructure maintenance.
 
-This allowed me to spend more time solving user problems and less time building websocket infrastructure.
+### 3. Local message analysis instead of external AI
 
-For a small team chat application, this felt like the most pragmatic tradeoff.
+Catch Me Up and Open Questions are implemented using local business logic.
 
----
+This avoids:
+- External API dependencies.
+- Inference latency.
+- Usage-based API costs.
+- Additional infrastructure and failure points.
 
-# Product Decisions
+The tradeoff is that heuristic summaries are less sophisticated than LLM-generated summaries, but they remain predictable and inexpensive.
 
-## Single Shared Room
+### 4. Feature-first architecture
 
-I intentionally chose a single-room experience.
-
-Supporting multiple rooms introduces:
-
-* Room management
-* Membership logic
-* Additional routing
-* More complex data models
-
-For this assignment, I wanted to focus on communication quality rather than workspace management.
-
----
-
-## No Authentication
-
-Users simply choose a display name and start chatting.
-
-This keeps onboarding friction extremely low.
-
-Authentication can be introduced later without significantly changing the architecture.
-
----
-
-## Persistent History
-
-Messages are stored in Supabase so conversations survive page refreshes.
-
-This makes the application feel more realistic and enables late joiners to catch up on context.
-
----
-
-## Local Summaries Instead of AI
-
-Many modern applications solve this problem using LLMs.
-
-I intentionally chose not to.
-
-The objective was to create a useful experience without introducing:
-
-* Paid APIs
-* Additional infrastructure
-* Ongoing costs
-
-The summary feature uses local heuristics and message analysis.
-
-While less sophisticated than an AI-generated summary, it is free, predictable, and sufficient for the scale of this application.
-
----
-
-# Architecture
-
-The application follows a feature-first architecture with clear separation between UI, business logic, and data access.
+The codebase separates application infrastructure, shared functionality, and individual product features.
 
 ```text
 src/
 ├── app/
+│   ├── routes/
+│   ├── providers/
+│   └── initialization/
+│
 ├── core/
+│   ├── api/
+│   ├── repositories/
+│   ├── services/
+│   ├── models/
+│   ├── constants/
+│   └── utilities/
+│
 ├── features/
+│   ├── chat/
+│   ├── summary/
+│   ├── reminders/
+│   └── presence/
+│
 ├── shared/
+│   └── reusable UI components/
+│
 └── assets/
 ```
 
-## app
+**The separation is intentional:**
 
-Application bootstrap and configuration.
+- `app/` handles application setup and routing.
+- `core/` contains shared business logic and data access.
+- `features/` keeps product-specific functionality together.
+- `shared/` contains reusable UI components.
 
-Examples:
-
-* Routes
-* Providers
-* Initialization
-
----
-
-## core
-
-Shared business logic.
-
-Contains:
-
-* API clients
-* Repositories
-* Services
-* Utilities
-* Models
-* Constants
-
-Repositories are the only layer allowed to communicate directly with Supabase.
-
-Services contain business rules such as:
-
-* Question detection
-* Summary generation
-* Presence handling
+Repositories are responsible for communicating with Supabase, while services encapsulate business logic.
 
 ---
 
-## features
+## Product flow
 
-Each feature owns:
+### Joining a conversation
+1. Open Context.
+2. Choose a display name.
+3. Join the shared conversation.
+4. Start participating immediately.
 
-* Views
-* Components
-* Controller hooks
-* Feature-specific models
+### Sending a message
+1. Compose and send a message.
+2. Persist it in Supabase.
+3. Realtime subscriptions distribute the update.
+4. Other connected participants receive the message.
 
-Examples:
+### Catching up
+1. Open the conversation.
+2. Select Catch Me Up.
+3. Recent messages are analyzed locally.
+4. Review the generated discussion overview.
 
-```text
-features/
-├── chat/
-├── summary/
-├── reminders/
-└── presence/
+### Tracking open questions
+1. A participant asks a question.
+2. Local detection logic identifies the question.
+3. The question appears in the dedicated panel.
+4. A subsequent response allows it to be marked as answered.
+
+---
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19 |
+| Language | TypeScript |
+| Build tooling | Vite |
+| Styling | Tailwind CSS v4 |
+| Routing | React Router |
+| Database | PostgreSQL |
+| Backend services | Supabase |
+| Realtime | Supabase Realtime |
+| Hosting | Netlify |
+
+---
+
+## Running locally
+
+### Prerequisites
+
+- Node.js 20+
+- npm
+- A Supabase project
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Bhupendra-Gehlot1/context.git
+cd context
 ```
 
-This keeps related functionality together and allows features to evolve independently.
-
----
-
-## shared
-
-Reusable UI components.
-
-Examples:
-
-* Button
-* Input
-* Modal
-* Loader
-* Empty State
-
-Feature-specific components remain within their respective feature modules.
-
----
-
-# End-to-End User Flow
-
-### Joining
-
-1. Open the application.
-2. Enter a display name.
-3. Join the shared chat room.
-
-### Messaging
-
-1. Type a message.
-2. Message is stored in Supabase.
-3. Realtime subscriptions distribute updates.
-4. Other connected users see the message immediately.
-
-### Presence
-
-1. User joins the room.
-2. Presence state updates.
-3. Online users update for everyone.
-
-### Typing Indicators
-
-1. User starts typing.
-2. Presence state is updated.
-3. Other users see a typing indicator.
-4. Indicator disappears after inactivity.
-
-### Catch Me Up
-
-1. User joins after some time away.
-2. User clicks "Catch Me Up".
-3. Recent messages are analyzed locally.
-4. Summary is displayed instantly.
-
-### Open Questions
-
-1. A user asks a question.
-2. The question is detected automatically.
-3. It appears in the Open Questions panel.
-4. Another participant responds.
-5. The question is marked as answered.
-
----
-
-# Getting Started
-
-## Prerequisites
-
-* Node.js 20+
-* npm
-* Supabase account
-
----
-
-## Installation
-
-Clone the repository and install dependencies:
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
----
+### 3. Configure Supabase
 
-## Supabase Setup
-
-Create a free Supabase project.
-
-Run the SQL schema provided in:
+Create a Supabase project and execute the SQL schema provided in:
 
 ```text
 supabase/schema.sql
 ```
 
 Enable Realtime for:
+- `messages`
+- `questions`
 
-* messages
-* questions
+Get your project URL and anon key from Supabase Settings → API.
 
-Copy:
-
-* Project URL
-* Anon Key
-
-from:
-
-Settings → API
-
----
-
-## Environment Variables
+### 4. Configure environment variables
 
 Create a `.env` file:
 
@@ -384,62 +254,43 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
----
-
-## Run Locally
+### 5. Start the application
 
 ```bash
 npm run dev
 ```
 
-Application will be available at:
+Open:
 
 ```text
 http://localhost:5173
 ```
 
----
-
-## Production Build
+### 6. Production build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-The generated `dist` folder can be deployed to:
+---
 
-* Netlify
-* Vercel
-* GitHub Pages
+## Current product boundaries
 
-or any static hosting provider.
+Context currently provides a single shared conversation room with display-name-based participation.
+
+There is no account authentication or workspace management. Conversation summaries and question detection use local heuristics rather than external AI services.
+
+These boundaries keep the current experience focused. They should not be confused with features that have already been implemented.
 
 ---
 
-# Future Improvements
+## The idea behind Context
 
-If I were continuing this project, I would likely prioritize:
+A conversation is more than a sequence of messages.
 
-1. Multiple chat rooms
-2. Threaded replies
-3. User authentication
-4. Mentions and notifications
-5. Message search
-6. Offline support
-7. Smarter summaries
-8. Reactions and lightweight collaboration features
+It's a collection of decisions, questions, updates, and ideas that people need to stay connected to.
 
-The current architecture was intentionally designed so these features can be added without major restructuring.
+Context explores how a lightweight communication tool can make that information easier to follow — so teams spend less time catching up and more time moving forward.
 
----
-
-# Final Thoughts
-
-This project is intentionally small.
-
-Rather than maximizing feature count, I focused on building a reliable realtime experience, making clear architectural decisions, and solving a few communication problems that frequently appear in team chats.
-
-In practice, many engineering decisions are tradeoffs between complexity, cost, maintainability, and user value.
-
-This implementation reflects the choices I would make if asked to deliver a useful solution quickly while staying within a limited budget and operating entirely on free-tier infrastructure.
+**Less scrolling. Fewer missed questions. Better shared understanding.**
